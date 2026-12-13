@@ -38,7 +38,8 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
   src/serial_driver.cpp
 )
 
-ament_target_dependencies(${PROJECT_NAME} "ASIO")
+target_compile_definitions(${PROJECT_NAME} PUBLIC ${ASIO_DEFINITIONS})
+target_include_directories(${PROJECT_NAME} PUBLIC ${ASIO_INCLUDE_DIRS})
 
 ament_auto_add_library(${PROJECT_NAME}_nodes SHARED
   src/serial_bridge_node.cpp
@@ -50,7 +51,8 @@ rclcpp_components_register_node(${PROJECT_NAME}_nodes
 )
 
 target_link_libraries(${PROJECT_NAME}_nodes ${PROJECT_NAME})
-ament_target_dependencies(${PROJECT_NAME}_nodes "ASIO")
+target_compile_definitions(${PROJECT_NAME}_nodes PUBLIC ${ASIO_DEFINITIONS})
+target_include_directories(${PROJECT_NAME}_nodes PUBLIC ${ASIO_INCLUDE_DIRS})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto)
@@ -68,11 +70,11 @@ if(BUILD_TESTING)
     ament_add_gtest(${TEST_SERIAL_DRIVER_EXE}
       test/${name}.cpp
     )
-    ament_target_dependencies(${TEST_SERIAL_DRIVER_EXE}
-      rclcpp
-      lifecycle_msgs
-      ASIO
-    )
+    target_compile_definitions(${TEST_SERIAL_DRIVER_EXE} PUBLIC ${ASIO_DEFINITIONS})
+    target_include_directories(${TEST_SERIAL_DRIVER_EXE} PUBLIC ${ASIO_INCLUDE_DIRS})
+    target_link_libraries(${TEST_SERIAL_DRIVER_EXE}
+      rclcpp::rclcpp
+      ${lifecycle_msgs_TARGETS})
     target_include_directories(${TEST_SERIAL_DRIVER_EXE} PRIVATE include)
     target_link_libraries(${TEST_SERIAL_DRIVER_EXE} ${PROJECT_NAME} ${PROJECT_NAME_NODES})
   endforeach()
